@@ -32,8 +32,8 @@ public class GameManager : BaseManager
     private void Awake()
     {
         InitializeSingleton();
-        Time.fixedDeltaTime = Time.timeScale * 0.02f;
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
         Screen.SetResolution(1920, 1080, true);
         LoadGameSettings();
     }

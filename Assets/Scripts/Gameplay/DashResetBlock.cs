@@ -53,7 +53,7 @@ public class DashResetBlock : MonoBehaviour
         if (collision.CompareTag("Player") && _spriteRenderer.color.a >= 1f)
         {
             PlayersController playerController = collision.GetComponent<PlayersController>();
-            if (!_isOnCooldown)
+            if (playerController != null && !_isOnCooldown)
             {
                 playerController.ResetDash();
                 _isOnCooldown = true;

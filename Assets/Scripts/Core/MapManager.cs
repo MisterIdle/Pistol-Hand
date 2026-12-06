@@ -41,10 +41,15 @@ public class MapManager : BaseManager
         }
 
         var available = _spawnPoints.Where(sp => !IsSpawnPointOccupied(sp)).ToArray();
-        if (available.Length == 0 && GameManager.Instance.CurrentState != GameState.Trophy)
+        if (available.Length == 0)
         {
-            Debug.LogError("No available spawn points!");
-            return;
+            if (GameManager.Instance.CurrentState != GameState.Trophy)
+            {
+                Debug.LogError("No available spawn points!");
+                return;
+            }
+
+            available = _spawnPoints;
         }
 
         var random = available[Random.Range(0, available.Length)];

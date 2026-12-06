@@ -1,38 +1,37 @@
 using UnityEngine;
-using Mirror;
 
-public class Bullet : NetworkBehaviour
+public class Bullet : MonoBehaviour
 {
     public float lifetime = 5f;
     public PlayersController Shooter { get; set; }
-
-    private Vector3 _direction;
-    private float _speed;
 
     [SerializeField] private Rigidbody2D _rb;
     [SerializeField] private SpriteRenderer _spriteRenderer;
     [SerializeField] private TrailRenderer _trail;
 
+    private void Awake()
+    {
+        if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+        if (_spriteRenderer == null) _spriteRenderer = GetComponent<SpriteRenderer>();
+        if (_trail == null) _trail = GetComponent<TrailRenderer>();
+    }
+
     public void Launch(Vector3 dir, float speed)
     {
-        _direction = dir.normalized;
-        _speed = speed;
-
-        if (isServer)
-            _rb.linearVelocity = _direction * _speed;
+        if (_rb != null)
+        {
+            _rb.AddForce(dir.normalized * speed, ForceMode2D.Impulse);
+        }
 
         Destroy(gameObject, lifetime);
     }
 
-    [ServerCallback]
-    private void FixedUpdate()
-    {
-        _rb.linearVelocity = _direction * _speed;
-    }
-
     public void SetColor(Color color)
     {
-        if (_spriteRenderer != null) _spriteRenderer.color = color;
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.color = color;
+        }
     }
 
     public void SetTrailColor(Color color)
@@ -40,27 +39,29 @@ public class Bullet : NetworkBehaviour
         if (_trail != null)
         {
             _trail.startColor = color;
-            _trail.endColor = color;
+            _trail.endColor = Color.white;
         }
     }
 
-    [ServerCallback]
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (!isServer) return;
-
         if (collision.gameObject.CompareTag("Player"))
         {
             PlayersController target = collision.gameObject.GetComponent<PlayersController>();
             if (target != null && target != Shooter)
             {
-                target.CmdTakeHit(1, Shooter.gameObject, true);
-                NetworkServer.Destroy(gameObject);
+                target.TakeHit(5, gameObject, true);
+                target.LastHitBy = Shooter;
+                Destroy(gameObject);
             }
         }
-        else
+        else if (collision.gameObject.CompareTag("Bullet"))
         {
-            NetworkServer.Destroy(gameObject);
+            AudioManager.Instance.PlaySFX(SFXType.BulletHit);
+        }
+        else if (collision.gameObject.layer == 3)
+        {
+            Destroy(gameObject);
         }
     }
 }

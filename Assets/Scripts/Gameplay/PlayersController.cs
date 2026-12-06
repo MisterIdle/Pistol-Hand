@@ -3,14 +3,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using System;
-using Mirror;
 
-public class PlayersController : NetworkBehaviour
+public class PlayersController : MonoBehaviour
 {
     [Header("Stats")]
     private int _baseHealth;
-
-    [SyncVar] public int Health;
+    public int Health;
     public int PlayerID;
     public int Wins;
     public bool IsDead = false;
@@ -43,18 +41,17 @@ public class PlayersController : NetworkBehaviour
     [Header("Shoot")]
     [SerializeField] private GameObject _projectilePrefab;
     [SerializeField] private Transform _shootPoint;
-    [SerializeField] private float _reloadTime;
     [SerializeField] private float _bulletSpeed;
+    [SerializeField] private float _reloadTime;
 
     [Header("Hit")]
     [SerializeField] private float _hitDistance = 0.5f;
-    [SerializeField] public float PistolHitForce;
-    [SerializeField] private float PunchHitForce;
+    [SerializeField] private float _pistolHitForce;
+    [SerializeField] private float _punchHitForce;
 
     [Header("Stun")]
     [SerializeField] private float _stun;
     [SerializeField] private float _stunRotationSpeed = 720f;
-
 
     [Header("Ground Check")]
     [SerializeField] private Transform _groundCheck;
@@ -72,13 +69,6 @@ public class PlayersController : NetworkBehaviour
     [SerializeField] private Animator _handAnimator;
     [SerializeField] private int maxScreenHeight = 1000;
 
-
-    [SyncVar(hook = nameof(OnFlipChanged))]
-    private bool _isFlipped;
-
-    [SyncVar(hook = nameof(OnDashTrailChanged))]
-    private bool _dashTrailEmitting;
-
     private Rigidbody2D _rb;
     private SpriteRenderer _spriteRender;
     private Collider2D _collider;
@@ -95,6 +85,7 @@ public class PlayersController : NetworkBehaviour
     private bool _isJumping;
     private bool _isDashing;
     private bool _stunned;
+    private bool _canMove = true;
     private bool _canJump = true;
     private bool _canMoveHand = true;
     private bool _isShooting;
@@ -154,8 +145,8 @@ public class PlayersController : NetworkBehaviour
             { GameParameterType.Health, value => { _baseHealth = (int)value; Health = _baseHealth; } },
             { GameParameterType.Speed, value => _speed = value },
             { GameParameterType.Jump, value => _jump = value },
-            { GameParameterType.PunchForce, value => PunchHitForce = value },
-            { GameParameterType.CrossbowForce, value => PistolHitForce = value },
+            { GameParameterType.PunchForce, value => _punchHitForce = value },
+            { GameParameterType.CrossbowForce, value => _pistolHitForce = value },
             { GameParameterType.BulletSpeed, value => _bulletSpeed = value },
             { GameParameterType.Reload, value => _reloadTime = value },
             { GameParameterType.DashCooldown, value => _dashCooldown = value },
@@ -180,17 +171,15 @@ public class PlayersController : NetworkBehaviour
 
     public void Update()
     {
-        if (!isLocalPlayer) return;
-
         if (IsDead) return;
 
         UpdateJumpTimers();
-        
-        if (_canMoveHand)
+
+        if (_canMove && _canMoveHand)
             UpdateHand();
 
         if (_isDashing)
-            CmdPunch();
+            Punch();
 
         _animator.SetFloat("Speed", _rb.linearVelocity.magnitude);
 
@@ -200,10 +189,7 @@ public class PlayersController : NetworkBehaviour
             _animator.SetBool("Jump", false);
 
         if (Health <= 0)
-        {
-            Health = 0;
             Death();
-        }
 
         CheckBounds();
 
@@ -212,9 +198,7 @@ public class PlayersController : NetworkBehaviour
 
     public void FixedUpdate()
     {
-        if (!isLocalPlayer) return;
-        
-        if (_isDashing || _stunned || !_canJump) return;
+        if (!_canMove || _isDashing || _stunned || !_canJump) return;
         if (IsDead) return;
 
         HandleMovement();
@@ -235,13 +219,15 @@ public class PlayersController : NetworkBehaviour
         if (groundedNow) _isJumping = false;
     }
 
-    public void SetMovementState(bool canMove) {
-        _isDashing = !canMove;
-        _stunned = !canMove;
+    public void SetMovementState(bool canMove)
+    {
+        _canMove = canMove;
+
+        if (!canMove)
+            _rb.linearVelocity = Vector2.zero;
 
         _rb.constraints = canMove ? RigidbodyConstraints2D.FreezeRotation : RigidbodyConstraints2D.FreezeAll;
     }
-
 
     private void HandleMovement()
     {
@@ -301,31 +287,11 @@ public class PlayersController : NetworkBehaviour
 
         if (toHand.magnitude > _handMaxDistance)
             _hand.position = transform.position + toHand.normalized * _handMaxDistance;
-
-        bool handIsLeft = toHand.x < 0;
-        if (handIsLeft && !_isFlipped) CmdSetFlip(true);
-        else if (!handIsLeft && _isFlipped) CmdSetFlip(false);
     }
-
-    [Command]
-    private void CmdSetFlip(bool flipped)
-    {
-        _isFlipped = flipped;
-    }
-
-    private void OnFlipChanged(bool oldValue, bool newValue)
-    {
-        _spriteRender.flipX = newValue;
-        _handSprite.flipY = newValue;
-        if (!newValue) _handSprite.flipX = false;
-    }
-    
-    
 
     private void Dash()
     {
-        if (!isLocalPlayer) return;
-        if (_isDashing || Time.time < _lastDashTime + _dashCooldown) return;
+        if (!_canMove || _isDashing || _stunned || IsDead || Time.time < _lastDashTime + _dashCooldown) return;
 
         _animator.SetBool("Jump", false);
         _animator.SetBool("Dash", true);
@@ -334,7 +300,7 @@ public class PlayersController : NetworkBehaviour
         AudioManager.Instance.PlaySFX(SFXType.Dash);
 
         _isDashing = true;
-        CmdSetDashTrailEmitting(true);
+        _dashTrail.emitting = true;
         _lastDashTime = Time.time;
         _canMoveHand = false;
 
@@ -345,110 +311,65 @@ public class PlayersController : NetworkBehaviour
 
         StartCoroutine(StopDash());
     }
-    
-    [Command]
-    private void CmdSetDashTrailEmitting(bool emitting)
-    {
-        _dashTrailEmitting = emitting;
-    }
-    
+
     private IEnumerator StopDash()
     {
         yield return new WaitForSeconds(_dashDuration);
         _isDashing = false;
         _rb.linearVelocity = Vector2.zero;
         _canMoveHand = true;
-        CmdSetDashTrailEmitting(false);
-    
-        _spriteRender.transform.rotation = Quaternion.identity;
-    
-        _animator.SetBool("Dash", false);
-    }
+        _dashTrail.emitting = false;
 
-    private void OnDashTrailChanged(bool oldValue, bool newValue)
-    {
-        _dashTrail.emitting = newValue;
+        _spriteRender.transform.rotation = Quaternion.identity;
+
+        _animator.SetBool("Dash", false);
     }
 
     public void ResetDash() => _lastDashTime = Time.time - _dashCooldown;
 
-
-    
-    [Command]
-    private void CmdPunch()
+    private void Punch()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(_hand.position, _hitDistance);
         foreach (var hit in hits)
         {
             if (hit.CompareTag("Player"))
             {
-                var target = hit.GetComponent<PlayersController>();
+                PlayersController target = hit.GetComponent<PlayersController>();
                 if (target != null && target.PlayerID != PlayerID)
-                {
-                    target.CmdTakeHit((int)PunchHitForce, gameObject, false);
-                }
+                    target.TakeHit(10, gameObject, false);
             }
         }
     }
 
-
     private void Shooting()
     {
-        if (!_shooting || _isShooting || _isDashing || _isReloading) return;
+        if (!_canMove || !_shooting || _isShooting || _isDashing || _isReloading) return;
 
         _isShooting = true;
         _isReloading = true;
+
+        _animator.SetBool("Shoot", true);
 
         float reloadAnimDuration = 1f;
         _handAnimator.speed = reloadAnimDuration / _reloadTime;
         _handAnimator.SetTrigger("Shoot");
 
         Vector3 dir = (_hand.position - transform.position).normalized;
+        GameObject bullet = Instantiate(_projectilePrefab, _shootPoint.position, _hand.rotation);
 
-        CmdShoot(dir);
+        var bulletComponent = bullet.GetComponent<Bullet>();
+        if (bulletComponent != null)
+        {
+            bulletComponent.Shooter = this;
+            bulletComponent.SetColor(SkinManager.Instance.GetPlayerColor(PlayerID));
+            bulletComponent.SetTrailColor(SkinManager.Instance.GetPlayerColor(PlayerID));
+            bulletComponent.Launch(dir, _bulletSpeed);
+        }
+
+        AudioManager.Instance.PlaySFX(SFXType.Shoot);
+
         StartCoroutine(ShootingCooldown());
     }
-
-    
-    [Command]
-    private void CmdShoot(Vector3 direction)
-    {
-        GameObject bullet = Instantiate(_projectilePrefab, _shootPoint.position, Quaternion.LookRotation(Vector3.forward, direction));
-    
-        var bulletComponent = bullet.GetComponent<Bullet>();
-        bulletComponent.Shooter = this;
-        bulletComponent.SetColor(SkinManager.Instance.GetPlayerColor(PlayerID));
-        bulletComponent.SetTrailColor(SkinManager.Instance.GetPlayerColor(PlayerID));
-        bulletComponent.Launch(direction, _bulletSpeed);
-    
-        NetworkServer.Spawn(bullet);
-    
-        RpcPlayShootAnimation();
-        RpcPlayShootSFX();
-    }
-
-
-    [ClientRpc]
-    private void RpcPlayShootSFX()
-    {
-        AudioManager.Instance.PlaySFX(SFXType.Shoot);
-    }
-
-    [ClientRpc]
-    private void RpcPlayShootAnimation()
-    {
-        _animator.SetBool("Shoot", true);
-        _handAnimator.SetTrigger("Shoot");
-    
-        StartCoroutine(ResetShootAnimation());
-    }
-    
-    private IEnumerator ResetShootAnimation()
-    {
-        yield return new WaitForSeconds(0.2f);
-        _animator.SetBool("Shoot", false);
-    }
-
 
     private IEnumerator ShootingCooldown()
     {
@@ -470,34 +391,23 @@ public class PlayersController : NetworkBehaviour
         _isShooting = false;
     }
 
-
-
-    [Command]
-    public void CmdTakeHit(int damage, GameObject source, bool pistol)
+    public void TakeHit(int force, GameObject source, bool pistol)
     {
-        if (IsDead) return;
-        if (_isInvulnerable) return;
+        if (IsDead || _isInvulnerable) return;
 
         Vector2 dir = (transform.position - source.transform.position).normalized;
         Vector2 knockback = new Vector2(dir.x, Mathf.Abs(dir.y) * 0.5f).normalized;
 
-        _rb.AddForce(knockback * (pistol ? PistolHitForce : PunchHitForce) * damage, ForceMode2D.Impulse);
+        _rb.AddForce(knockback * (pistol ? _pistolHitForce : _punchHitForce) * force, ForceMode2D.Impulse);
 
         if (source.TryGetComponent<PlayersController>(out var attacker))
             LastHitBy = attacker;
 
-        Health -= damage;
+        Health--;
 
-        RpcPlayHitEffects();
-    }
-
-    [ClientRpc]
-    private void RpcPlayHitEffects()
-    {
         AudioManager.Instance.PlaySFX(SFXType.Hit);
         StartCoroutine(Stun());
     }
-
 
     private IEnumerator Stun()
     {
@@ -539,6 +449,7 @@ public class PlayersController : NetworkBehaviour
             yield return null;
         }
 
+        transform.rotation = Quaternion.identity;
         _spriteRender.transform.rotation = Quaternion.identity;
         _spriteRender.color = normalColor;
 
@@ -559,16 +470,19 @@ public class PlayersController : NetworkBehaviour
         _baseHealth = hp;
         Health = hp;
     }
-    
+
     public void KillPlayer() => Health = 0;
-    
+
     private void Death()
     {
+        if (Health > 0 || IsDead) return;
+
         GameObject blast = Instantiate(_blastPrefab, transform.position, Quaternion.identity);
         blast.GetComponent<Blast>().SetRedColor(SkinManager.Instance.GetPlayerColor(PlayerID));
 
         AudioManager.Instance.PlaySFX(SFXType.Death);
 
+        _dashTrail.emitting = false;
         _rb.simulated = false;
         _canJump = false;
         _canMoveHand = false;
@@ -592,6 +506,7 @@ public class PlayersController : NetworkBehaviour
         Health = _baseHealth;
         IsDead = false;
 
+        _dashTrail.emitting = false;
         _rb.simulated = true;
         _rb.linearVelocity = Vector2.zero;
         _rb.angularVelocity = 0f;
@@ -615,9 +530,10 @@ public class PlayersController : NetworkBehaviour
     {
         if (GameManager.Instance.CurrentState == GameState.Playing && MatchManager.Instance.IsLoading) return;
         if (IsDead || GameManager.Instance.CheckPlayer()) return;
+        if (Camera.main == null) return;
 
         Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position);
-        if (screenPos.x < 0 || screenPos.x > Screen.width || screenPos.y < 0 || screenPos.y > Screen.height + maxScreenHeight) 
+        if (screenPos.x < 0 || screenPos.x > Screen.width || screenPos.y < 0 || screenPos.y > Screen.height + maxScreenHeight)
             KillPlayer();
     }
 
@@ -647,26 +563,26 @@ public class PlayersController : NetworkBehaviour
     {
         if (!context.performed) return;
         if (GameManager.Instance.CurrentState != GameState.WaitingForPlayers && GameManager.Instance.CurrentState != GameState.Editor) return;
-    
+
         Vector2 dpadInput = context.ReadValue<Vector2>();
         int direction = dpadInput.x > 0.1f ? 1 : (dpadInput.x < -0.1f ? -1 : 0);
-    
+
         if (direction == 0) return;
-    
+
         int totalColors = SkinManager.Instance.AvailableColors.Count;
         int startIndex = _currentColorIndex;
-    
+
         for (int i = 1; i <= totalColors; i++)
         {
             int newIndex = (_currentColorIndex + i * direction + totalColors) % totalColors;
-    
+
             if (SkinManager.Instance.ChangeColor(PlayerID, newIndex))
             {
                 _currentColorIndex = newIndex;
                 _spriteRender.color = SkinManager.Instance.GetPlayerColor(PlayerID);
                 break;
             }
-    
+
             if (newIndex == startIndex) break;
         }
 

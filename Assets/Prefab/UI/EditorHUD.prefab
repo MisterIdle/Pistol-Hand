@@ -1634,19 +1634,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 9083862321453811002}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2627818083155179205}
-        m_TargetAssemblyTypeName: HUDEditorManager, Assembly-CSharp
-        m_MethodName: OnBlockButtonClick
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 2
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &1868683965573876028
 GameObject:
   m_ObjectHideFlags: 0
@@ -4292,19 +4280,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5161285833240519308}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2761536377118420263}
-        m_TargetAssemblyTypeName: HUDEditorManager, Assembly-CSharp
-        m_MethodName: 
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 4
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &5372538335481865735
 GameObject:
   m_ObjectHideFlags: 0
@@ -4957,19 +4933,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2528566365009977048}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2627818083155179205}
-        m_TargetAssemblyTypeName: HUDEditorManager, Assembly-CSharp
-        m_MethodName: OnBlockButtonClick
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 1
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &6128037156298957397
 GameObject:
   m_ObjectHideFlags: 0
@@ -5226,19 +5190,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1629999392172267489}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2627818083155179205}
-        m_TargetAssemblyTypeName: HUDEditorManager, Assembly-CSharp
-        m_MethodName: OnBlockButtonClick
-        m_Mode: 3
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 3
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &6442654393302845814
 GameObject:
   m_ObjectHideFlags: 0

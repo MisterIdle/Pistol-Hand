@@ -41,7 +41,8 @@ public class CameraManager : BaseManager
             if (ShakeTime <= 0)
             {
                 var noise = _cinemachineCam.GetCinemachineComponent(CinemachineCore.Stage.Noise) as CinemachineBasicMultiChannelPerlin;
-                noise.AmplitudeGain = 0f;
+                if (noise != null)
+                    noise.AmplitudeGain = 0f;
             }
         }
     }
@@ -49,7 +50,8 @@ public class CameraManager : BaseManager
     public void ShakeCamera(float intensity, float time)
     {
         var noise = _cinemachineCam.GetCinemachineComponent(CinemachineCore.Stage.Noise) as CinemachineBasicMultiChannelPerlin;
-        noise.AmplitudeGain = intensity;
+        if (noise != null)
+            noise.AmplitudeGain = intensity;
         ShakeTime = time;
     }
 
@@ -57,8 +59,10 @@ public class CameraManager : BaseManager
     {
         Time.timeScale = Slowfactor;
         Time.fixedDeltaTime = Time.timeScale * 0.02f;
-        yield return new WaitForSeconds(SlowDuration);
-        Time.timeScale = 1f;
+        yield return new WaitForSecondsRealtime(SlowDuration);
+        Time.fixedDeltaTime = 0.02f;
+        if (HUDManager.Instance == null || !HUDManager.Instance.IsPaused)
+            Time.timeScale = 1f;
     }
 
     public IEnumerator MoveCameraTransition(bool moveUp, float time)

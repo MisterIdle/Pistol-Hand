@@ -61,10 +61,11 @@ public class MatchManager : BaseManager
         }
         else
         {
+            yield return StartCoroutine(DrawMatch());
+
             foreach (var p in GameManager.GetAllPlayers())
             {
                 if (p.IsDead) continue;
-                StartCoroutine(DrawMatch());
 
                 if (p.Wins >= GameManager.NeedToWin)
                 {
@@ -139,9 +140,10 @@ public class MatchManager : BaseManager
     public IEnumerator DrawMatch()
     {
         PlayersController[] players = GameManager.GetAllPlayers();
-        while (_drawTime > 0)
+        float timer = _drawTime;
+        while (timer > 0)
         {
-            _drawTime -= Time.deltaTime;
+            timer -= Time.deltaTime;
             yield return null;
         }
 

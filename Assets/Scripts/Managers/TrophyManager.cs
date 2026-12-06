@@ -59,7 +59,7 @@ public class TrophyManager : BaseManager
 
         yield return CameraManager.MoveCameraTransition(false, 1f);
 
-        Instantiate(trophyPrefab, MapManager.MapTile.transform, MapManager.MapTile.transform);
+        Instantiate(trophyPrefab, MapManager.MapTile.transform);
 
         var players = GameManager.GetAllPlayers();
 
@@ -134,15 +134,20 @@ public class TrophyManager : BaseManager
 
     public void GenerateFirework()
     {
+        if (Camera.main == null) return;
+
+        var winner = GameManager.GetAllPlayers().OrderByDescending(p => p.Wins).FirstOrDefault();
+        if (winner == null) return;
+
         var firework = Instantiate(fireworkPrefab, MapManager.MapTile.transform);
-        
-        var screenBounds = Camera.main.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height, Camera.main.transform.position.z));
+
+        var screenBounds = Camera.main.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height, Mathf.Abs(Camera.main.transform.position.z)));
         firework.transform.position = new Vector3(
-            Random.Range(-screenBounds.x, screenBounds.x), 
-            Random.Range(-screenBounds.y, screenBounds.y), 
+            Random.Range(-screenBounds.x, screenBounds.x),
+            Random.Range(-screenBounds.y, screenBounds.y),
             0f);
 
-        var color = SkinManager.GetPlayerColor(GameManager.GetAllPlayers().OrderByDescending(p => p.Wins).FirstOrDefault().PlayerID);
+        var color = SkinManager.GetPlayerColor(winner.PlayerID);
         firework.GetComponent<Firework>().SetColor(color);
     }
 

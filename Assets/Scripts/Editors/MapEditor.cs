@@ -101,12 +101,20 @@ public class MapEditor : BaseManager
             _lastPlacedPos = gridPos;
             _lastRemovedPos = Vector3.positiveInfinity;
         }
+        if (Input.GetMouseButtonUp(0))
+        {
+            _lastPlacedPos = Vector3.positiveInfinity;
+        }
 
         if (Input.GetMouseButton(1) && gridPos != _lastRemovedPos)
         {
             RemoveBlock(gridPos);
             _lastRemovedPos = gridPos;
             _lastPlacedPos = Vector3.positiveInfinity;
+        }
+        if (Input.GetMouseButtonUp(1))
+        {
+            _lastRemovedPos = Vector3.positiveInfinity;
         }
 
         if(Input.GetMouseButton(2))
@@ -235,6 +243,8 @@ public class MapEditor : BaseManager
 
     void HandleScrollInput()
     {
+        if (Mathf.Approximately(Input.mouseScrollDelta.y, 0f)) return;
+
         int blockCount = BlockDatabase.BlockList.Count;
 
         if (Input.mouseScrollDelta.y < 0)
