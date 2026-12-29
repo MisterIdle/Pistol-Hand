@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class SaveManager
 {
     private static string _UserSaveDirectory = "Save";

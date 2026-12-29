@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class InputHUD : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class InputHUD : MonoBehaviour
 {
     public static InputHUD Instance { get; private set; }
 

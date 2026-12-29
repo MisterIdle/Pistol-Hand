@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DefaultExecutionOrder(-50)]
-public class SkinManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class SkinManager : BaseManager
 {
     public static SkinManager Instance;
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class MapTile : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class MapTile : MonoBehaviour
 {
     public static MapTile Instance { get; private set; }
 

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3457743871964545090}
   - component: {fileID: 8670991096821711795}
   - component: {fileID: 9038306205688345956}
+  - component: {fileID: 9038306205688345957}
   m_Layer: 3
   m_Name: MapTiles
   m_TagString: Untagged
@@ -118,3 +119,15 @@ CompositeCollider2D:
   m_OffsetDistance: 0.00005
   m_UseDelaunayMesh: 0
   m_CompositeGameObject: {fileID: 1444270189730533327}
+--- !u!114 &9038306205688345957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444270189730533327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3e9d2a4c1f4e8a9b6d5c3e2f1a0b94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

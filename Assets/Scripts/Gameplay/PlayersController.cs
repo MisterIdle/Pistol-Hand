@@ -72,6 +72,8 @@ public class PlayersController : MonoBehaviour
     private Rigidbody2D _rb;
     private SpriteRenderer _spriteRender;
     private Collider2D _collider;
+    private PlayerInput _playerInput;
+    private bool _isMouseAim;
 
     private Vector2 _movementInput;
     private Vector2 _lookInput;
@@ -100,6 +102,8 @@ public class PlayersController : MonoBehaviour
         _spriteRender = GetComponentInChildren<SpriteRenderer>();
         _collider = GetComponent<Collider2D>();
         _handSprite = _hand.GetComponentInChildren<SpriteRenderer>();
+        _playerInput = GetComponent<PlayerInput>();
+        _isMouseAim = _playerInput != null && _playerInput.currentControlScheme == "Keyboard&Mouse";
 
         _dashTrail.emitting = false;
         Health = _baseHealth;
@@ -274,19 +278,38 @@ public class PlayersController : MonoBehaviour
 
     private void UpdateHand()
     {
-        Vector3 dir = new Vector3(_lookInput.x, _lookInput.y).normalized;
-        _hand.position = Vector3.MoveTowards(_hand.position, _hand.position + dir * _handSpeed, _handSpeed * Time.deltaTime);
+        Vector3 toHand;
+        if (_isMouseAim && Camera.main != null)
+        {
+            Vector2 screenPos = Mouse.current != null ? Mouse.current.position.ReadValue() : _lookInput;
+            float depth = Mathf.Abs(Camera.main.transform.position.z - transform.position.z);
+            Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, depth));
+            toHand = mouseWorld - transform.position;
+            toHand.z = 0f;
+            if (toHand.sqrMagnitude < 0.0001f)
+                toHand = Vector3.right * _handMaxDistance;
+            else if (toHand.magnitude > _handMaxDistance)
+                toHand = toHand.normalized * _handMaxDistance;
+            _hand.position = transform.position + toHand;
+        }
+        else
+        {
+            Vector3 dir = new Vector3(_lookInput.x, _lookInput.y).normalized;
+            _hand.position = Vector3.MoveTowards(_hand.position, _hand.position + dir * _handSpeed, _handSpeed * Time.deltaTime);
 
-        Vector3 toHand = _hand.position - transform.position;
+            toHand = _hand.position - transform.position;
+            if (toHand.magnitude > _handMaxDistance)
+            {
+                toHand = toHand.normalized * _handMaxDistance;
+                _hand.position = transform.position + toHand;
+            }
+        }
 
         _hand.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(toHand.y, toHand.x) * Mathf.Rad2Deg);
 
         _handSprite.flipY = toHand.x < 0;
         _spriteRender.flipX = toHand.x < 0;
         if (toHand.x > 0) _handSprite.flipX = false;
-
-        if (toHand.magnitude > _handMaxDistance)
-            _hand.position = transform.position + toHand.normalized * _handMaxDistance;
     }
 
     private void Dash()
@@ -556,6 +579,8 @@ public class PlayersController : MonoBehaviour
 
     public void OnLook(InputAction.CallbackContext ctx)
     {
+        if (ctx.control != null)
+            _isMouseAim = ctx.control.device is Mouse;
         if (_canMoveHand) _lookInput = ctx.ReadValue<Vector2>();
     }
 

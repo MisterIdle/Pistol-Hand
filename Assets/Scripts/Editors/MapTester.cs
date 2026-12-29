@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class MapTester : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class MapTester : BaseManager
 {
     public static MapTester Instance { get; private set; }
 

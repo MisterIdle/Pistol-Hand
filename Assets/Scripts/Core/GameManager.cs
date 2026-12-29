@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(-100)]
-public class GameManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class GameManager : BaseManager
 {
     public static GameManager Instance { get; private set; }
     public GameState CurrentState { get; private set; } = GameState.WaitingForPlayers;
@@ -169,7 +170,7 @@ public class GameManager : BaseManager
 
     public PlayersController[] GetAllPlayers()
     {
-        return FindObjectsByType<PlayersController>(FindObjectsSortMode.None);
+        return FindObjectsByType<PlayersController>();
     }
 
     public void ResetAllPlayers()

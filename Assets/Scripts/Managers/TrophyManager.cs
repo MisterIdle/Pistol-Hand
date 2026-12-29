@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 using System.Linq;
 
-public class TrophyManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class TrophyManager : BaseManager
 {
     public static TrophyManager Instance { get; private set; }
 

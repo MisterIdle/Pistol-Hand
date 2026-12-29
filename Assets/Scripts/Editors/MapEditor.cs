@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 
-public class MapEditor : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class MapEditor : BaseManager
 {
     public static MapEditor Instance { get; private set; }
 

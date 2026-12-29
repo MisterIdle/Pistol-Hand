@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class PostProcess : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class PostProcess : MonoBehaviour
 {
     public static PostProcess Instance { get; private set; }
 

@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Linq;
 
 [DefaultExecutionOrder(-100)]
-public class MapManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class MapManager : BaseManager
 {
     public static MapManager Instance { get; private set; }
 

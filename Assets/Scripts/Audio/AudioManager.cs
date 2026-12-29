@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(-120)]
-public class AudioManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class AudioManager : BaseManager
 {
     public static AudioManager Instance { get; private set; }
 

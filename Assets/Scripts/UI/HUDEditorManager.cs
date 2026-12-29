@@ -5,7 +5,8 @@ using System.Collections.Generic;
 using System.Collections;
 using System.IO;
 
-public class HUDEditorManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class HUDEditorManager : BaseManager
 {
     public static HUDEditorManager Instance { get; private set; }
 

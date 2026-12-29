@@ -3,7 +3,8 @@ using Unity.Cinemachine;
 using System.Collections;
 
 [DefaultExecutionOrder(-50)]
-public class CameraManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class CameraManager : BaseManager
 {
     [Header("Camera Settings")]
     public static CameraManager Instance { get; private set; }

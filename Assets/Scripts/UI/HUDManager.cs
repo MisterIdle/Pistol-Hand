@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(-50)]
-public class HUDManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class HUDManager : BaseManager
 {
     public static HUDManager Instance { get; private set; }
 
@@ -19,6 +20,7 @@ public class HUDManager : BaseManager
     [SerializeField] private GameObject _editorButton;
     [SerializeField] private GameObject _stopButton;
     [SerializeField] private GameObject _creditMenu;
+    [SerializeField] private OnlineMenuUI _onlineMenuUI;
 
     [Header("Game HUD")]
     [SerializeField] private List<Button> _parametersButtons = new List<Button>();
@@ -59,6 +61,14 @@ public class HUDManager : BaseManager
         {
             valueModifier.Initialize();
         }
+
+        if (_onlineMenuUI == null)
+        {
+            _onlineMenuUI = GetComponent<OnlineMenuUI>();
+            if (_onlineMenuUI == null)
+                _onlineMenuUI = gameObject.AddComponent<OnlineMenuUI>();
+        }
+        _onlineMenuUI.Initialize(_mainMenu, _editorButton != null ? _editorButton : _stopButton);
     }
 
     private void InitializeSingleton()
@@ -80,6 +90,12 @@ public class HUDManager : BaseManager
 
         if (escapePressed)
         {
+            if (_onlineMenuUI != null && _onlineMenuUI.IsOpen)
+            {
+                _onlineMenuUI.CloseOnlineMenu();
+                return;
+            }
+
             if (_creditMenu.activeSelf)
             {
                 CloseCreditMenu();
@@ -96,34 +112,44 @@ public class HUDManager : BaseManager
         IsPaused = !IsPaused;
         _mainMenu.SetActive(IsPaused);
         UpdateEditorGameButton();
-        Time.timeScale = IsPaused ? 0 : 1;
+        Time.timeScale = (IsPaused && !SteamLobbyManager.IsOnlineSession) ? 0 : 1;
     }
 
     private void UpdateEditorGameButton()
     {
+        bool inEditor = GameManager.CurrentState == GameState.Editor
+            || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameManager.EditorSceneName;
+
         if (IsPaused)
         {
+            if (inEditor)
+            {
+                _gameButton.SetActive(true);
+                _editorButton.SetActive(false);
+                _stopButton.SetActive(false);
+                if (_onlineMenuUI != null) _onlineMenuUI.SetOnlineButtonVisible(false);
+                return;
+            }
+
             switch (GameManager.CurrentState)
             {
                 case GameState.WaitingForPlayers:
                     _gameButton.SetActive(false);
                     _editorButton.SetActive(true);
                     _stopButton.SetActive(false);
-                    break;
-                case GameState.Editor:
-                    _gameButton.SetActive(true);
-                    _editorButton.SetActive(false);
-                    _stopButton.SetActive(false);
+                    if (_onlineMenuUI != null) _onlineMenuUI.SetOnlineButtonVisible(true);
                     break;
                 case GameState.Playing:
                     _gameButton.SetActive(false);
                     _editorButton.SetActive(false);
                     _stopButton.SetActive(true);
+                    if (_onlineMenuUI != null) _onlineMenuUI.SetOnlineButtonVisible(false);
                     break;
                 default:
                     _gameButton.SetActive(false);
                     _editorButton.SetActive(false);
                     _stopButton.SetActive(false);
+                    if (_onlineMenuUI != null) _onlineMenuUI.SetOnlineButtonVisible(false);
                     break;
             }
         }
@@ -132,6 +158,7 @@ public class HUDManager : BaseManager
             _gameButton.SetActive(false);
             _editorButton.SetActive(false);
             _stopButton.SetActive(false);
+            if (_onlineMenuUI != null) _onlineMenuUI.SetOnlineButtonVisible(false);
         }
     }
 

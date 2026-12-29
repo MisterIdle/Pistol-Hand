@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Collections;
 
 [DefaultExecutionOrder(-40)]
-public class LobbyManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class LobbyManager : BaseManager
 {
     public static LobbyManager Instance { get; private set; }
 

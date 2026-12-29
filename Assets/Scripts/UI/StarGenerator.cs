@@ -2,7 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(-50)]
-public class StarGenerator : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class StarGenerator : MonoBehaviour
 {
     public static StarGenerator Instance { get; private set; }
 

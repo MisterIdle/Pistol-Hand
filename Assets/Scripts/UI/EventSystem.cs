@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class EventSystem : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class EventSystem : MonoBehaviour
 {
     public static EventSystem Instance { get; private set; }
 

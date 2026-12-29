@@ -2958,7 +2958,7 @@ MonoBehaviour:
   _configMenu: {fileID: 7846674074627690869}
   _audioMenu: {fileID: 6042496909867344817}
   _gameButton: {fileID: 3560071291955486948}
-  _editorButton: {fileID: 7828954685649975295}
+  _editorButton: {fileID: 4120924184545110330}
   _stopButton: {fileID: 8436376091318907792}
   _creditMenu: {fileID: 7447576968987079547}
   _parametersButtons:

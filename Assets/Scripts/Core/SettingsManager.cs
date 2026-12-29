@@ -4,7 +4,8 @@ using UnityEngine;
 using System.Linq;
 
 [DefaultExecutionOrder(-110)]
-public class SettingsManager : BaseManager
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public partial class SettingsManager : BaseManager
 {
     public static SettingsManager Instance { get; private set; }
     public GameParametersDatabase gameParametersDatabase;

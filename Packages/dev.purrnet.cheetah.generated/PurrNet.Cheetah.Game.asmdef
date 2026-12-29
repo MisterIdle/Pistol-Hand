@@ -1,0 +1,13 @@
+{
+    "name": "PurrNet.Cheetah.Game",
+    "rootNamespace": "PurrNet.Cheetah.Game",
+    "references": [
+        "PurrNet.Cheetah.Runtime",
+        "PurrNet.Cheetah.Runtime.CSharp",
+        "PurrNet.Cheetah.Api",
+        "Unity.Mathematics",
+        "PurrNet.Runtime"
+    ],
+    "allowUnsafeCode": true,
+    "autoReferenced": true
+}
